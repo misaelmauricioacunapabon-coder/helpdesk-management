@@ -1,0 +1,5 @@
+<header>
+      <span>{{ auth.user()?.full_name }} ({{ auth.user()?.role }})</span>
+      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+    </header>
+    <router-outlet />

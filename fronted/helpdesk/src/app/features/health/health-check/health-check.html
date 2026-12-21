@@ -1,0 +1,8 @@
+<h1>Estado de la API</h1>
+    @if (error()) {
+      <p>{{ error() }}</p>
+    } @else if (data()) {
+      <pre>{{ data() | json }}</pre>
+    } @else {
+      <p>Cargando...</p>
+    }
