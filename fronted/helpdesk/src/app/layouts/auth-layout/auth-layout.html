@@ -1,4 +1,12 @@
-<main>
+<main class="flex min-h-dvh items-center justify-center p-4">
+  <div class="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl md:grid md:grid-cols-[2fr_3fr]">
+    <header class="flex flex-col justify-between gap-6 border-b-2 border-dashed border-slate-400 bg-ink p-6 text-white md:border-r-2 md:border-b-0 md:p-8">
       <h1>HelpDesk Management</h1>
+      <p class="max-w-xs text-slate-300">Reporta un problema, sigue su avance y conversa con soporte en un solo lugar.</p>
+    </header>
+
+    <section class="p-6 sm:p-10">
       <router-outlet />
+    </section>
+  </div>
 </main>

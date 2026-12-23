@@ -1,55 +1,72 @@
-<h2>Tickets</h2>
-    @if (auth.user()?.role === 'CLIENT') {
-  <a routerLink="/tickets/new">Nuevo ticket</a>
-}
-    <select #status (change)="setFilter('status', status.value)">
-      <option value="">Todos los estados</option>
-      <option value="OPEN">Abierto</option>
-      <option value="IN_PROGRESS">En progreso</option>
-      <option value="RESOLVED">Resuelto</option>
-      <option value="CLOSED">Cerrado</option>
-    </select>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1>Tickets</h1>
+  @if (auth.user()?.role === 'CLIENT') {
+    <a class="btn btn-primary" routerLink="/tickets/new">Nuevo ticket</a>
+  }
+</div>
 
-    <select #priority (change)="setFilter('priority', priority.value)">
-      <option value="">Todas las prioridades</option>
-      <option value="LOW">Baja</option>
-      <option value="MEDIUM">Media</option>
-      <option value="HIGH">Alta</option>
-      <option value="CRITICAL">Crítica</option>
-    </select>
+<div class="mt-6 grid gap-3 sm:flex">
+  <select #status class="field sm:w-56" aria-label="Filtrar por estado" (change)="setFilter('status', status.value)">
+    <option value="">Todos los estados</option>
+    <option value="OPEN">Abierto</option>
+    <option value="IN_PROGRESS">En progreso</option>
+    <option value="RESOLVED">Resuelto</option>
+    <option value="CLOSED">Cerrado</option>
+  </select>
 
-    @if (loading()) {
-      <p>Cargando...</p>
-    } @else if (error()) {
-      <p>{{ error() }}</p>
-    } @else if (tickets().length === 0) {
-      <p>No hay tickets para mostrar.</p>
-    } @else {
-      <table>
-        <thead>
-          <tr>
-            <th>#</th><th>Título</th><th>Categoría</th><th>Estado</th>
-            <th>Prioridad</th><th>Técnico</th><th>Creado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (t of tickets(); track t.id) {
-            <tr>
-              <td>{{ t.id }}</td>
-              <td><a [routerLink]="['/tickets', t.id]">{{ t.title }}</a></td>
-              <td>{{ t.categories.name }}</td>
-              <td>{{ t.status }}</td>
-              <td>{{ t.priority }}</td>
-              <td>{{ t.users_tickets_technician_idTousers?.full_name ?? 'Sin asignar' }}</td>
-              <td>{{ t.created_at | date: 'short' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+  <select #priority class="field sm:w-56" aria-label="Filtrar por prioridad" (change)="setFilter('priority', priority.value)">
+    <option value="">Todas las prioridades</option>
+    <option value="LOW">Baja</option>
+    <option value="MEDIUM">Media</option>
+    <option value="HIGH">Alta</option>
+    <option value="CRITICAL">Crítica</option>
+  </select>
+</div>
 
-      @if (pagination(); as p) {
-        <button type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
-        <span>Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} tickets)</span>
-        <button type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
+<div class="mt-4">
+  @if (loading()) {
+    <p role="status" class="animate-pulse text-slate-600">Cargando tickets...</p>
+  } @else if (error()) {
+    <p role="alert" class="alert-error">{{ error() }}</p>
+  } @else if (tickets().length === 0) {
+    <p class="empty">No hay tickets para mostrar.</p>
+  } @else {
+    @let edge = { LOW: 'border-l-slate-400', MEDIUM: 'border-l-blue-600', HIGH: 'border-l-orange-500', CRITICAL: 'border-l-red-600' };
+
+    <ul class="space-y-3">
+      @for (t of tickets(); track t.id) {
+        <li>
+          <a [routerLink]="['/tickets', t.id]"
+            [class]="'flex flex-col overflow-hidden rounded-xl border border-l-8 border-slate-200 bg-white transition-shadow hover:shadow-md sm:flex-row ' + edge[t.priority]">
+            <span class="flex items-center border-b-2 border-dashed border-slate-300 px-4 py-2 font-display font-bold text-slate-500 sm:w-32 sm:justify-center sm:border-r-2 sm:border-b-0">
+              #{{ t.id.slice(0, 8) }}
+            </span>
+
+            <span class="min-w-0 flex-1 p-4">
+              <span class="block font-semibold wrap-break-word">{{ t.title }}</span>
+              <span class="mt-1 block text-sm text-slate-600">
+                {{ t.categories.name }}, creado el {{ t.created_at | date: 'short' }}
+              </span>
+              <span class="mt-1 block text-sm text-slate-600">
+                Técnico: {{ t.users_tickets_technician_idTousers?.full_name ?? 'Sin asignar' }}
+              </span>
+            </span>
+
+            <span class="flex flex-wrap items-center gap-2 px-4 pb-4 sm:flex-col sm:items-end sm:justify-center sm:py-4">
+              <app-status-badge [status]="t.status" />
+              <app-priority-badge [priority]="t.priority" />
+            </span>
+          </a>
+        </li>
       }
+    </ul>
+
+    @if (pagination(); as p) {
+      <nav class="mt-6 flex flex-wrap items-center justify-between gap-3" aria-label="Paginación">
+        <button class="btn btn-secondary" type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
+        <span class="text-sm text-slate-600">Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} tickets)</span>
+        <button class="btn btn-secondary" type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
+      </nav>
     }
+  }
+</div>

@@ -1,36 +1,61 @@
- <h2>Categorías</h2>
+<h1>Categorías</h1>
 
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <input formControlName="name" placeholder="Nombre" />
-      <input formControlName="description" placeholder="Descripción (opcional)" />
-      <button type="submit" [disabled]="form.invalid || busy()">
-        {{ editingId() ? 'Guardar cambios' : 'Crear categoría' }}
-      </button>
-      @if (editingId()) {
-        <button type="button" (click)="cancelEdit()">Cancelar</button>
-      }
-    </form>
-    <p>{{ message() }}</p>
+<form class="card mt-6" [formGroup]="form" (ngSubmit)="save()">
+  <h2 class="mb-4">{{ editingId() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
 
-    <table>
-      <thead>
-        <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
-      </thead>
-      <tbody>
-        @for (c of categories(); track c.id) {
-          <tr>
-            <td>{{ c.name }}</td>
-            <td>{{ c.description ?? '—' }}</td>
-            <td>{{ c.is_active ? 'Activa' : 'Inactiva' }}</td>
-            <td>
-              <button type="button" (click)="edit(c)">Editar</button>
-              <button type="button" [disabled]="busy()" (click)="toggle(c)">
+  <div class="grid gap-4 md:grid-cols-[1fr_2fr]">
+    <label class="block">
+      <span class="label">Nombre</span>
+      <input class="field" formControlName="name" />
+    </label>
+    <label class="block">
+      <span class="label">Descripción (opcional)</span>
+      <input class="field" formControlName="description" />
+    </label>
+  </div>
+
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-end">
+    @if (editingId()) {
+      <button class="btn btn-secondary" type="button" (click)="cancelEdit()">Cancelar</button>
+    }
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid || busy()">
+      {{ editingId() ? 'Guardar cambios' : 'Crear categoría' }}
+    </button>
+  </div>
+</form>
+
+@if (message()) {
+  <p role="status" class="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">{{ message() }}</p>
+}
+
+<div class="table-wrap mt-4">
+  <table class="table min-w-xl">
+    <thead>
+      <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      @for (c of categories(); track c.id) {
+        <tr>
+          <td class="font-medium">{{ c.name }}</td>
+          <td class="text-slate-600">{{ c.description ?? '—' }}</td>
+          <td>
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              [class]="c.is_active ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'">
+              {{ c.is_active ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <button class="btn btn-secondary" type="button" (click)="edit(c)">Editar</button>
+              <button class="btn" [class]="c.is_active ? 'btn-danger' : 'btn-secondary'" type="button" [disabled]="busy()" (click)="toggle(c)">
                 {{ c.is_active ? 'Desactivar' : 'Activar' }}
               </button>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="4">No hay categorías.</td></tr>
-        }
-      </tbody>
-    </table>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4" class="text-center text-slate-600">No hay categorías.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

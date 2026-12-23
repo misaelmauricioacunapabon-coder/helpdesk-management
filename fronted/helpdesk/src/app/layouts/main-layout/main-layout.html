@@ -1,11 +1,42 @@
-<header>
-      <span>{{ auth.user()?.full_name }} ({{ auth.user()?.role }})</span>
-      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
-      <a routerLink="/dashboard">Inicio</a>
-      <a routerLink="/tickets">Tickets</a>
-      @if (auth.user()?.role === 'ADMIN') {
-  <a routerLink="/admin/categories">Categorías</a>
-  <a routerLink="/admin/users">Usuarios</a>
-}
-</header>
-    <router-outlet />
+<div class="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
+  <header class="bg-ink text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:overflow-y-auto">
+    <div class="flex items-center justify-between p-4 md:p-6">
+      <a routerLink="/dashboard" class="font-display text-xl font-bold focus-visible:outline-white">HelpDesk</a>
+      <button type="button" class="cursor-pointer rounded-lg border border-white/30 px-3 py-2 text-sm font-semibold focus-visible:outline-white md:hidden"
+        [attr.aria-expanded]="menuOpen()" aria-controls="menu" (click)="menuOpen.set(!menuOpen())">
+        {{ menuOpen() ? 'Cerrar' : 'Menú' }}
+      </button>
+    </div>
+
+    <div id="menu" class="flex-1 flex-col justify-between gap-6 px-4 pb-4 md:flex" [class.flex]="menuOpen()" [class.hidden]="!menuOpen()">
+      <nav class="flex flex-col gap-1" (click)="menuOpen.set(false)">
+        @let item = 'rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 focus-visible:outline-white aria-[current=page]:bg-brand aria-[current=page]:text-white';
+        <a [class]="item" routerLink="/dashboard" routerLinkActive ariaCurrentWhenActive="page">Inicio</a>
+        <a [class]="item" routerLink="/tickets" routerLinkActive ariaCurrentWhenActive="page">Tickets</a>
+        @if (auth.user()?.role === 'ADMIN') {
+          <a [class]="item" routerLink="/admin/categories" routerLinkActive ariaCurrentWhenActive="page">Categorías</a>
+          <a [class]="item" routerLink="/admin/users" routerLinkActive ariaCurrentWhenActive="page">Usuarios</a>
+        }
+      </nav>
+
+      <div class="border-t border-white/15 pt-4">
+        <p class="truncate text-sm font-semibold">{{ auth.user()?.full_name }}</p>
+        <p class="mb-3 text-sm text-slate-400">
+          @switch (auth.user()?.role) {
+            @case ('ADMIN') { Administrador }
+            @case ('TECHNICIAN') { Técnico }
+            @case ('CLIENT') { Cliente }
+          }
+        </p>
+        <button type="button" class="w-full cursor-pointer rounded-lg border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10 focus-visible:outline-white"
+          (click)="auth.logout()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-w-0 p-4 sm:p-6 lg:p-10">
+    <div class="mx-auto max-w-6xl">
+      <router-outlet />
+    </div>
+  </main>
+</div>

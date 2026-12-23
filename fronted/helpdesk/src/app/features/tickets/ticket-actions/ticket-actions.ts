@@ -15,9 +15,8 @@ const NEXT_STATUS: Record<TicketStatus, TicketStatus[]> = {
 
 @Component({
   selector: 'app-ticket-actions',
-  template: `
-    
-  `,
+  templateUrl: './ticket-actions.html',
+  styleUrl: './ticket-actions.css',
 })
 export class TicketActions {
   ticket = input.required<Ticket>();

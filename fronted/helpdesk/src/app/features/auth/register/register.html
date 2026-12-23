@@ -1,10 +1,42 @@
- <h2>Crear cuenta</h2>
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Nombre completo <input formControlName="full_name" /></label>
-      <label>Correo <input type="email" formControlName="email" /></label>
-      <label>Contraseña (mínimo 8) <input type="password" formControlName="password" /></label>
-      <label>Teléfono (opcional) <input formControlName="phone" /></label>
-      <button type="submit" [disabled]="form.invalid || loading()">Registrarme</button>
-    </form>
-    <p>{{ message() }}</p>
-    <a routerLink="/login">Ya tengo cuenta</a>
+<h2 class="mb-6">Crear cuenta</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+  <label class="block">
+    <span class="label">Nombre completo</span>
+    <input class="field" formControlName="full_name" autocomplete="name" />
+    @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
+      <span class="field-error block">Revisa tu nombre completo.</span>
+    }
+  </label>
+
+  <label class="block">
+    <span class="label">Correo</span>
+    <input class="field" type="email" formControlName="email" autocomplete="email" />
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <span class="field-error block">Escribe un correo válido.</span>
+    }
+  </label>
+
+  <label class="block">
+    <span class="label">Contraseña (mínimo 8 caracteres)</span>
+    <input class="field" type="password" formControlName="password" autocomplete="new-password" />
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <span class="field-error block">Usa al menos 8 caracteres.</span>
+    }
+  </label>
+
+  <label class="block">
+    <span class="label">Teléfono (opcional)</span>
+    <input class="field" type="tel" formControlName="phone" autocomplete="tel" />
+  </label>
+
+  <button class="btn btn-primary w-full" type="submit" [disabled]="form.invalid || loading()">
+    {{ loading() ? 'Creando cuenta…' : 'Registrarme' }}
+  </button>
+</form>
+
+@if (message()) {
+  <p role="status" class="mt-4 rounded-lg bg-slate-100 px-4 py-3 text-sm">{{ message() }}</p>
+}
+
+<p class="mt-6 text-sm"><a class="link" routerLink="/login">Ya tengo cuenta</a></p>

@@ -1,54 +1,102 @@
-<h2>Usuarios</h2>
+<h1>Usuarios</h1>
 
-    <h3>Nuevo usuario</h3>
-    <form [formGroup]="form" (ngSubmit)="create()">
-      <input formControlName="full_name" placeholder="Nombre completo" />
-      <input type="email" formControlName="email" placeholder="Correo" />
-      <input type="password" formControlName="password" placeholder="Contraseña (mínimo 8)" />
-      <input formControlName="phone" placeholder="Teléfono (opcional)" />
-      <select formControlName="role">
+<form class="card mt-6" [formGroup]="form" (ngSubmit)="create()">
+  <h2 class="mb-4">Nuevo usuario</h2>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <label class="block">
+      <span class="label">Nombre completo</span>
+      <input class="field" formControlName="full_name" maxlength="100" autocomplete="off" />
+      @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
+        <span class="field-error block">Escribe al menos 3 caracteres.</span>
+      }
+    </label>
+    <label class="block">
+      <span class="label">Correo</span>
+      <input class="field" type="email" formControlName="email" maxlength="150" autocomplete="off" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error block">Escribe un correo válido.</span>
+      }
+    </label>
+    <label class="block">
+      <span class="label">Contraseña (mínimo 8)</span>
+      <input class="field" type="password" formControlName="password" maxlength="72" autocomplete="new-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error block">Usa al menos 8 caracteres.</span>
+      }
+    </label>
+    <label class="block">
+      <span class="label">Teléfono (opcional)</span>
+      <input class="field" type="tel" formControlName="phone" maxlength="20" autocomplete="off" />
+    </label>
+    <label class="block">
+      <span class="label">Rol</span>
+      <select class="field" formControlName="role">
         <option value="TECHNICIAN">Técnico</option>
         <option value="CLIENT">Cliente</option>
       </select>
-      <button type="submit" [disabled]="form.invalid || busy()">Crear usuario</button>
-    </form>
-    <p>{{ message() }}</p>
+    </label>
+  </div>
 
-    <h3>Listado</h3>
-    <select #roleFilter (change)="setRole(roleFilter.value)">
-      <option value="">Todos los roles</option>
-      <option value="ADMIN">Administradores</option>
-      <option value="TECHNICIAN">Técnicos</option>
-      <option value="CLIENT">Clientes</option>
-    </select>
+  <div class="mt-4 flex justify-end">
+    <button class="btn btn-primary w-full sm:w-auto" type="submit" [disabled]="form.invalid || busy()">Crear usuario</button>
+  </div>
+</form>
 
-    <table>
-      <thead>
-        <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
-      </thead>
-      <tbody>
-        @for (u of users(); track u.id) {
-          <tr>
-            <td>{{ u.full_name }}</td>
-            <td>{{ u.email }}</td>
-            <td>{{ u.roles.name }}</td>
-            <td>{{ u.is_active ? 'Activo' : 'Inactivo' }}</td>
-            <td>
-              @if (u.id !== auth.user()?.id) {
-                <button type="button" [disabled]="busy()" (click)="toggle(u)">
-                  {{ u.is_active ? 'Desactivar' : 'Activar' }}
-                </button>
-              }
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="5">No hay usuarios.</td></tr>
-        }
-      </tbody>
-    </table>
+@if (message()) {
+  <p role="status" class="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">{{ message() }}</p>
+}
 
-    @if (pagination(); as p) {
-      <button type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
-      <span>Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} usuarios)</span>
-      <button type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
-    }
+<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <h2>Listado</h2>
+  <select #roleFilter class="field sm:w-56" aria-label="Filtrar por rol" (change)="setRole(roleFilter.value)">
+    <option value="">Todos los roles</option>
+    <option value="ADMIN">Administradores</option>
+    <option value="TECHNICIAN">Técnicos</option>
+    <option value="CLIENT">Clientes</option>
+  </select>
+</div>
+
+@let roleNames = { ADMIN: 'Administrador', TECHNICIAN: 'Técnico', CLIENT: 'Cliente' };
+
+<div class="table-wrap mt-4">
+  <table class="table min-w-2xl">
+    <thead>
+      <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      @for (u of users(); track u.id) {
+        <tr>
+          <td class="font-medium">{{ u.full_name }}</td>
+          <td class="text-slate-600">{{ u.email }}</td>
+          <td>{{ roleNames[u.roles.name] }}</td>
+          <td>
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              [class]="u.is_active ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'">
+              {{ u.is_active ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            @if (u.id !== auth.user()?.id) {
+              <button class="btn" [class]="u.is_active ? 'btn-danger' : 'btn-secondary'" type="button" [disabled]="busy()" (click)="toggle(u)">
+                {{ u.is_active ? 'Desactivar' : 'Activar' }}
+              </button>
+            } @else {
+              <span class="text-slate-500">Tu cuenta</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-center text-slate-600">No hay usuarios.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (pagination(); as p) {
+  <nav class="mt-6 flex flex-wrap items-center justify-between gap-3" aria-label="Paginación">
+    <button class="btn btn-secondary" type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
+    <span class="text-sm text-slate-600">Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} usuarios)</span>
+    <button class="btn btn-secondary" type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
+  </nav>
+}

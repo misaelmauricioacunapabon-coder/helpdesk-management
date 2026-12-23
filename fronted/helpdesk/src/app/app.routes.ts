@@ -2,12 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
-
-    {
-    path: 'health',
-    loadComponent: () =>
-      import('./features/health/health-check/health-check').then((m) => m.HealthCheck),
-  },
+  
   {
     path: '',
     loadComponent: () =>

@@ -1,1 +1,100 @@
-<p>home works!</p>
+<h1>Bienvenido, {{ auth.user()?.full_name }}</h1>
+
+@if (auth.user()?.role === 'ADMIN') {
+  @if (error()) {
+    <p role="alert" class="alert-error mt-6">{{ error() }}</p>
+  } @else if (stats(); as s) {
+    @let statusColors = { OPEN: 'bg-blue-600', IN_PROGRESS: 'bg-amber-500', RESOLVED: 'bg-green-600', CLOSED: 'bg-slate-400' };
+    @let priorityColors = { LOW: 'bg-slate-400', MEDIUM: 'bg-blue-600', HIGH: 'bg-orange-500', CRITICAL: 'bg-red-600' };
+
+    <section class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="card border-l-8 border-l-brand">
+        <p class="text-sm font-medium text-slate-600">Total de tickets</p>
+        <p class="font-display text-5xl font-bold">{{ s.total }}</p>
+      </div>
+      <div class="card border-l-8 border-l-amber-500">
+        <p class="text-sm font-medium text-slate-600">Sin técnico asignado (sin cerrar)</p>
+        <p class="font-display text-5xl font-bold">{{ s.unassigned }}</p>
+      </div>
+    </section>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+      <section class="card">
+        <h2 class="mb-4">Por estado</h2>
+        <div class="space-y-3">
+          @for (key of statuses; track key) {
+            <div>
+              <p class="mb-1 flex justify-between gap-3 text-sm"><span>{{ statusLabels[key] }}</span><strong>{{ s.byStatus[key] }}</strong></p>
+              <div class="h-2 rounded-full bg-slate-100" aria-hidden="true">
+                <div [class]="'h-full rounded-full ' + statusColors[key]" [style.width.%]="s.total ? (s.byStatus[key] / s.total) * 100 : 0"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="mb-4">Por prioridad</h2>
+        <div class="space-y-3">
+          @for (key of priorities; track key) {
+            <div>
+              <p class="mb-1 flex justify-between gap-3 text-sm"><span>{{ priorityLabels[key] }}</span><strong>{{ s.byPriority[key] }}</strong></p>
+              <div class="h-2 rounded-full bg-slate-100" aria-hidden="true">
+                <div [class]="'h-full rounded-full ' + priorityColors[key]" [style.width.%]="s.total ? (s.byPriority[key] / s.total) * 100 : 0"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="mb-4">Por categoría</h2>
+        <div class="space-y-3">
+          @for (c of s.byCategory; track c.id) {
+            <div>
+              <p class="mb-1 flex justify-between gap-3 text-sm"><span>{{ c.name }}</span><strong>{{ c.total }}</strong></p>
+              <div class="h-2 rounded-full bg-slate-100" aria-hidden="true">
+                <div class="h-full rounded-full bg-brand" [style.width.%]="s.total ? (c.total / s.total) * 100 : 0"></div>
+              </div>
+            </div>
+          } @empty {
+            <p class="empty">Todavía no hay datos por categoría.</p>
+          }
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Carga de técnicos</h2>
+        <p class="mb-4 text-sm text-slate-600">Tickets abiertos o en progreso</p>
+        <ul class="divide-y divide-slate-100">
+          @for (t of s.technicianWorkload; track t.id) {
+            <li class="flex items-center justify-between gap-3 py-3 text-sm">
+              <span>{{ t.full_name }}</span>
+              <strong class="rounded-full bg-indigo-100 px-3 py-0.5 text-brand-dark">{{ t.active_tickets }}</strong>
+            </li>
+          } @empty {
+            <li class="empty">Ningún técnico tiene tickets activos.</li>
+          }
+        </ul>
+      </section>
+    </div>
+  } @else {
+    <p role="status" class="mt-6 animate-pulse text-slate-600">Cargando estadísticas...</p>
+  }
+} @else {
+  <section class="card mt-6 max-w-xl">
+    <p class="mb-5">
+      @if (auth.user()?.role === 'CLIENT') {
+        Desde aquí puedes crear solicitudes de soporte y revisar su estado.
+      } @else {
+        Aquí puedes consultar y atender los tickets que tienes asignados.
+      }
+    </p>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      @if (auth.user()?.role === 'CLIENT') {
+        <a class="btn btn-primary" routerLink="/tickets/new">Crear ticket</a>
+      }
+      <a class="btn btn-secondary" routerLink="/tickets">Ir a mis tickets</a>
+    </div>
+  </section>
+}

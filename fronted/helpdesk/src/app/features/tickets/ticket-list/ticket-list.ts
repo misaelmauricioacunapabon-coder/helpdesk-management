@@ -4,10 +4,13 @@ import { RouterLink } from '@angular/router';
 import { Pagination, Ticket, TicketFilters } from '../../../core/models/ticket';
 import { Tickets } from '../../../core/services/tickets';
 import { Auth } from '../../../core/services/auth';
+import { StatusBadge } from '../../../shared/components/status-badge';
+import { PriorityBadge } from '../../../shared/components/priority-badge';
+
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [DatePipe, RouterLink],
+  imports: [RouterLink, DatePipe, StatusBadge, PriorityBadge],
   templateUrl: './ticket-list.html',
   styleUrl: './ticket-list.css',
 })
