@@ -1,0 +1,16 @@
+<h3>Comentarios</h3>
+
+    @for (c of comments(); track c.id) {
+      <p>
+        <strong>{{ c.users.full_name }}</strong> · {{ c.created_at | date: 'short' }}<br />
+        {{ c.message }}
+      </p>
+    } @empty {
+      <p>Aún no hay comentarios.</p>
+    }
+
+    <textarea [formControl]="message" rows="3" placeholder="Escribe un comentario"></textarea>
+    <button type="button" [disabled]="message.invalid || sending()" (click)="send()">
+      Enviar comentario
+    </button>
+    <p>{{ error() }}</p>

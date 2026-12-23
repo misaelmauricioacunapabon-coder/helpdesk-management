@@ -1,0 +1,36 @@
+ <h2>Categorías</h2>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <input formControlName="name" placeholder="Nombre" />
+      <input formControlName="description" placeholder="Descripción (opcional)" />
+      <button type="submit" [disabled]="form.invalid || busy()">
+        {{ editingId() ? 'Guardar cambios' : 'Crear categoría' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" (click)="cancelEdit()">Cancelar</button>
+      }
+    </form>
+    <p>{{ message() }}</p>
+
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (c of categories(); track c.id) {
+          <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.description ?? '—' }}</td>
+            <td>{{ c.is_active ? 'Activa' : 'Inactiva' }}</td>
+            <td>
+              <button type="button" (click)="edit(c)">Editar</button>
+              <button type="button" [disabled]="busy()" (click)="toggle(c)">
+                {{ c.is_active ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4">No hay categorías.</td></tr>
+        }
+      </tbody>
+    </table>

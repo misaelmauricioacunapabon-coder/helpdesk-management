@@ -6,6 +6,7 @@ import categoriesRoutes from "../modules/categories/categories.routes.js";
 import ticketsRoutes from "../modules/tickets/tickets.routes.js";
 import commentsRoutes from "../modules/comments/comments.routes.js";
 import historyRoutes from "../modules/history/history.routes.js";
+import statsRoutes from "../modules/stats/stats.routes.js";
 const router = Router();
 
 router.use("/users", usersRoutes);
@@ -15,4 +16,6 @@ router.use("/categories", categoriesRoutes);
 router.use("/tickets/:id/comments", commentsRoutes);
 router.use("/tickets", ticketsRoutes);
 router.use("/tickets", historyRoutes);
+
+router.use("/stats", statsRoutes);
 export default router;

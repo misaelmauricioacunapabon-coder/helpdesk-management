@@ -1,0 +1,54 @@
+<h2>Usuarios</h2>
+
+    <h3>Nuevo usuario</h3>
+    <form [formGroup]="form" (ngSubmit)="create()">
+      <input formControlName="full_name" placeholder="Nombre completo" />
+      <input type="email" formControlName="email" placeholder="Correo" />
+      <input type="password" formControlName="password" placeholder="Contraseña (mínimo 8)" />
+      <input formControlName="phone" placeholder="Teléfono (opcional)" />
+      <select formControlName="role">
+        <option value="TECHNICIAN">Técnico</option>
+        <option value="CLIENT">Cliente</option>
+      </select>
+      <button type="submit" [disabled]="form.invalid || busy()">Crear usuario</button>
+    </form>
+    <p>{{ message() }}</p>
+
+    <h3>Listado</h3>
+    <select #roleFilter (change)="setRole(roleFilter.value)">
+      <option value="">Todos los roles</option>
+      <option value="ADMIN">Administradores</option>
+      <option value="TECHNICIAN">Técnicos</option>
+      <option value="CLIENT">Clientes</option>
+    </select>
+
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        @for (u of users(); track u.id) {
+          <tr>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.roles.name }}</td>
+            <td>{{ u.is_active ? 'Activo' : 'Inactivo' }}</td>
+            <td>
+              @if (u.id !== auth.user()?.id) {
+                <button type="button" [disabled]="busy()" (click)="toggle(u)">
+                  {{ u.is_active ? 'Desactivar' : 'Activar' }}
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5">No hay usuarios.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (pagination(); as p) {
+      <button type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
+      <span>Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} usuarios)</span>
+      <button type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
+    }

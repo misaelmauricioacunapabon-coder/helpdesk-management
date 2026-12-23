@@ -36,5 +36,15 @@ logout() {
   this.user.set(null);
   this.router.navigate(['/login']);
 }
+
+//registro metodo
+register(input: { full_name: string; email: string; password: string; phone?: string }) {
+  return this.http
+    .post<ApiResponse<AuthData>>(`${environment.apiUrl}/auth/register`, input)
+    .pipe(tap((res) => {
+      localStorage.setItem('token', res.data.token);
+      this.user.set(res.data.user);
+    }));
+}
   
 }

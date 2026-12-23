@@ -1,1 +1,10 @@
-<p>register works!</p>
+ <h2>Crear cuenta</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Nombre completo <input formControlName="full_name" /></label>
+      <label>Correo <input type="email" formControlName="email" /></label>
+      <label>Contraseña (mínimo 8) <input type="password" formControlName="password" /></label>
+      <label>Teléfono (opcional) <input formControlName="phone" /></label>
+      <button type="submit" [disabled]="form.invalid || loading()">Registrarme</button>
+    </form>
+    <p>{{ message() }}</p>
+    <a routerLink="/login">Ya tengo cuenta</a>

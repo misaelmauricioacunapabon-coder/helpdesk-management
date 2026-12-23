@@ -1,0 +1,26 @@
+@if (isAdmin()) {
+      <h3>Asignación</h3>
+      <select #tech>
+        <option value="">Sin asignar</option>
+        @for (u of technicians(); track u.id) {
+          <option [value]="u.id" [selected]="u.id === ticket().technician_id">
+            {{ u.full_name }}
+          </option>
+        }
+      </select>
+      <button type="button" [disabled]="busy()" (click)="assign(tech.value)">
+        Guardar asignación
+      </button>
+    }
+
+    @if (nextStatuses().length > 0) {
+      <h3>Cambiar estado</h3>
+      <input #note placeholder="Nota (opcional)" maxlength="500" />
+      @for (s of nextStatuses(); track s) {
+        <button type="button" [disabled]="busy()" (click)="changeStatus(s, note.value)">
+          Pasar a {{ s }}
+        </button>
+      }
+    }
+
+    <p>{{ message() }}</p>

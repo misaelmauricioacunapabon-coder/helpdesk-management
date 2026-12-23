@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth-guard';
+import { authGuard, roleGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
 
@@ -34,6 +34,31 @@ export const routes: Routes = [
       path: 'dashboard',
       loadComponent: () => import('./features/dashboard/home/home').then((m) => m.Home),
     },
+    {
+      path: 'tickets',
+      loadComponent: () => import('./features/tickets/ticket-list/ticket-list').then((m) => m.TicketList),
+      },
+       {
+        path: 'tickets/new',
+        canActivate: [roleGuard('CLIENT')],
+        loadComponent: () => import('./features/tickets/ticket-form/ticket-form').then((m) => m.TicketForm),
+      },
+      {
+        path: 'tickets/:id',
+        loadComponent: () => import('./features/tickets/ticket-detail/ticket-detail').then((m) => m.TicketDetail),
+      },
+      {
+        path: 'admin/categories',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/categories/category-admin/category-admin').then((m) => m.CategoryAdmin),
+      },
+      {
+        path: 'admin/users',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/users/user-admin/user-admin').then((m) => m.UserAdmin),
+},
+           
   ],
 },
 { path: '**', redirectTo: 'login' },

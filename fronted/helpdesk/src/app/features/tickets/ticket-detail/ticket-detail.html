@@ -1,0 +1,35 @@
+ <a routerLink="/tickets">← Volver al listado</a>
+
+    @if (error()) {
+      <p>{{ error() }}</p>
+    } @else if (ticket(); as t) {
+      <h2>#{{ t.id }} · {{ t.title }}</h2>
+      <p>{{ t.description }}</p>
+
+      <ul>
+        <li>Estado: {{ t.status }}</li>
+        <li>Prioridad: {{ t.priority }}</li>
+        <li>Categoría: {{ t.categories.name }}</li>
+        <li>Cliente: {{ t.users_tickets_client_idTousers.full_name }}</li>
+        <li>Técnico: {{ t.users_tickets_technician_idTousers?.full_name ?? 'Sin asignar' }}</li>
+        <li>Creado: {{ t.created_at | date: 'medium' }}</li>
+      </ul>
+
+      
+      <app-ticket-actions [ticket]="t" (changed)="load()" />
+      
+      <app-ticket-comments [ticketId]="t.id" [comments]="t.comments" (posted)="load()" />
+      <h3>Historial</h3>
+      
+      @for (h of t.ticket_history; track h.id) {
+        <p>
+          {{ h.created_at | date: 'short' }} · {{ h.users.full_name }}:
+          {{ h.previous_status ?? '—' }} → {{ h.new_status }}
+          @if (h.note) { ({{ h.note }}) }
+        </p>
+      } @empty {
+        <p>Sin cambios de estado todavía.</p>
+      }
+    } @else {
+      <p>Cargando...</p>
+    }

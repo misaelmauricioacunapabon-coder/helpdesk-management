@@ -1,5 +1,11 @@
 <header>
       <span>{{ auth.user()?.full_name }} ({{ auth.user()?.role }})</span>
       <button type="button" (click)="auth.logout()">Cerrar sesión</button>
-    </header>
+      <a routerLink="/dashboard">Inicio</a>
+      <a routerLink="/tickets">Tickets</a>
+      @if (auth.user()?.role === 'ADMIN') {
+  <a routerLink="/admin/categories">Categorías</a>
+  <a routerLink="/admin/users">Usuarios</a>
+}
+</header>
     <router-outlet />

@@ -17,3 +17,13 @@ export interface AuthData {
   user: User;
   token: string;
 }
+
+export interface UserListItem {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  is_active: boolean;
+  created_at: string;
+  roles: { name: Role };
+}

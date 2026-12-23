@@ -1,0 +1,55 @@
+<h2>Tickets</h2>
+    @if (auth.user()?.role === 'CLIENT') {
+  <a routerLink="/tickets/new">Nuevo ticket</a>
+}
+    <select #status (change)="setFilter('status', status.value)">
+      <option value="">Todos los estados</option>
+      <option value="OPEN">Abierto</option>
+      <option value="IN_PROGRESS">En progreso</option>
+      <option value="RESOLVED">Resuelto</option>
+      <option value="CLOSED">Cerrado</option>
+    </select>
+
+    <select #priority (change)="setFilter('priority', priority.value)">
+      <option value="">Todas las prioridades</option>
+      <option value="LOW">Baja</option>
+      <option value="MEDIUM">Media</option>
+      <option value="HIGH">Alta</option>
+      <option value="CRITICAL">Crítica</option>
+    </select>
+
+    @if (loading()) {
+      <p>Cargando...</p>
+    } @else if (error()) {
+      <p>{{ error() }}</p>
+    } @else if (tickets().length === 0) {
+      <p>No hay tickets para mostrar.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Título</th><th>Categoría</th><th>Estado</th>
+            <th>Prioridad</th><th>Técnico</th><th>Creado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of tickets(); track t.id) {
+            <tr>
+              <td>{{ t.id }}</td>
+              <td><a [routerLink]="['/tickets', t.id]">{{ t.title }}</a></td>
+              <td>{{ t.categories.name }}</td>
+              <td>{{ t.status }}</td>
+              <td>{{ t.priority }}</td>
+              <td>{{ t.users_tickets_technician_idTousers?.full_name ?? 'Sin asignar' }}</td>
+              <td>{{ t.created_at | date: 'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (pagination(); as p) {
+        <button type="button" [disabled]="p.page <= 1" (click)="goTo(p.page - 1)">Anterior</button>
+        <span>Página {{ p.page }} de {{ p.totalPages }} ({{ p.total }} tickets)</span>
+        <button type="button" [disabled]="p.page >= p.totalPages" (click)="goTo(p.page + 1)">Siguiente</button>
+      }
+    }
